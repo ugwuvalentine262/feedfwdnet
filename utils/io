@@ -1,0 +1,35 @@
+#pragma once
+
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+
+namespace nn {
+
+template<typename T>
+inline T read(std::ifstream& ifs)
+{
+  T data;
+  ifs.read(reinterpret_cast<char*>(&data), sizeof(T));
+  return data;
+}
+
+template<typename T>
+inline void write(std::ofstream& ofs, T data)
+{
+  ofs.write(reinterpret_cast<const char*>(&data), sizeof(T));
+}
+
+template<typename Pointer>
+inline void read(std::ifstream& ifs, Pointer _pointer, size_t unit, size_t n=1)
+{
+  ifs.read(reinterpret_cast<char*>(_pointer), unit * n);
+}
+
+template<typename Pointer>
+inline void write(std::ofstream& ofs, Pointer _pointer, size_t unit, size_t n=1)
+{
+  ofs.write(reinterpret_cast<const char*>(_pointer), unit * n);
+}
+
+} // namespace nn

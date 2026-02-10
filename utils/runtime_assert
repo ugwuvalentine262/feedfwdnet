@@ -1,0 +1,18 @@
+#pragma once
+
+#include <cstdio>
+#include <cstdlib>
+
+#ifdef NDEBUG
+  #define RUNTIME_ASSERT(expr, msg) \
+    do { if (!(expr)) {\
+        fprintf(stderr, "Assertion failed: %s ; %s (file: %s, line : %d)\n", #msg, #expr, __FILE__, __LINE__); \
+      abort(); \
+    }} while (0)
+#else 
+  #define RUNTIME_ASSERT(expr, msg) \
+    do { if (!(expr)) { \
+        fprintf(stderr, "Assertion failed: %s ; %s (file : %s, line: %d)\n", #msg, #expr, __FILE__, __LINE__); \
+        abort(); \
+    }} while (0)
+#endif

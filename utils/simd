@@ -1,0 +1,112 @@
+#pragma once
+
+#if defined(USE_SIMD)
+
+  #include <immintrin.h>
+
+  #if defined(USE_AVX512)
+
+    typedef __m512 simd_vector;
+
+    #define SIMD_WIDTH 16
+
+    #define simd_sqrt_ps(v)         _mm512_sqrt_ps(v)
+    #define simd_fmadd_ps(a, b, c)  _mm512_fmadd_ps(a, b, c)
+    #define simd_set1_ps(f)         _mm512_set1_ps(f)
+    #define simd_setzero_ps()       _mm512_setzero_ps()
+    #define simd_min_ps(a, b)       _mm512_min_ps(a, b)
+    #define simd_max_ps(a, b)       _mm512_max_ps(a, b)
+    #define simd_add_ps(a, b)       _mm512_add_ps(a, b)
+    #define simd_sub_ps(a, b)       _mm512_sub_ps(a, b)
+    #define simd_mul_ps(a, b)       _mm512_mul_ps(a, b)
+    #define simd_div_ps(a, b)       _mm512_div_ps(a, b)
+    #define simd_and_ps(a, b)       _mm512_and_ps(a, b)
+    #define simd_xor_ps(a, b)       _mm512_xor_ps(a, b)
+    #define simd_store_ps(a, b)     _mm512_storeu_ps(a, b)
+    #define simd_load_ps(p)         _mm512_loadu_ps(p)
+    #define simd_castsi_ps(v)       _mm512_castsi512_ps(v)
+    #define simd_accumulate_ps(v)   _mm512_reduce_add_ps(v)
+    #define simd_set1_epi32(i)      _mm512_set1_epi32(i)
+
+  #elif defined(USE_AVX)
+
+    typedef __m256 simd_vector;
+
+    #define SIMD_WIDTH 8
+
+    #define simd_sqrt_ps(v)         _mm256_sqrt_ps(v)
+    #define simd_fmadd_ps(a, b, c)  _mm256_fmadd_ps(a, b, c)
+    #define simd_set1_ps(f)         _mm256_set1_ps(f)
+    #define simd_setzero_ps()       _mm256_setzero_ps()
+    #define simd_min_ps(a, b)       _mm256_min_ps(a, b)
+    #define simd_max_ps(a, b)       _mm256_max_ps(a, b)
+    #define simd_add_ps(a, b)       _mm256_add_ps(a, b)
+    #define simd_sub_ps(a, b)       _mm256_sub_ps(a, b)
+    #define simd_mul_ps(a, b)       _mm256_mul_ps(a, b)
+    #define simd_div_ps(a, b)       _mm256_div_ps(a, b)
+    #define simd_and_ps(a, b)       _mm256_and_ps(a, b)
+    #define simd_xor_ps(a, b)       _mm256_xor_ps(a, b)
+    #define simd_store_ps(a, b)     _mm256_storeu_ps(a, b)
+    #define simd_load_ps(p)         _mm256_loadu_ps(p)
+    #define simd_castsi_ps(v)       _mm256_castsi256_ps(v)
+    #define simd_set1_epi32(i)      _mm256_set1_epi32(i)
+
+    inline float simd_accumulate_ps(__m256 v) {
+
+      // split 256-bit vector into two 128-bit halves
+      __m128 lo = _mm256_castps256_ps128(v); // lower 128 bits
+      __m128 hi = _mm256_extractf128_ps(v, 1); // upper 128 bits
+
+      // add halves
+      __m128 x = _mm_add_ps(lo, hi);
+      __m128 sums = _mm_add_ps(x, _mm_movehl_ps(x, x)); // [a+c, b+d, ?, ?]
+      
+      return _mm_cvtss_f32(_mm_add_ss(sums, _mm_shuffle_ps(sums, sums, 1)));
+    }
+
+  #elif defined(USE_SSE)
+
+    typedef __m128 simd_vector;
+
+    #define SIMD_WIDTH 4
+
+    #define simd_sqrt_ps(v)         _mm_sqrt_ps(v)
+    #define simd_fmadd_ps(a, b, c)  _mm_fmadd_ps(a, b, c)
+    #define simd_set1_ps(f)         _mm_set1_ps(f)
+    #define simd_setzero_ps()       _mm_setzero_ps()
+    #define simd_min_ps(a, b)       _mm_min_ps(a, b)
+    #define simd_max_ps(a, b)       _mm_max_ps(a, b)
+    #define simd_add_ps(a, b)       _mm_add_ps(a, b)
+    #define simd_sub_ps(a, b)       _mm_sub_ps(a, b)
+    #define simd_mul_ps(a, b)       _mm_mul_ps(a, b)
+    #define simd_div_ps(a, b)       _mm_div_ps(a, b)
+    #define simd_and_ps(a, b)       _mm_and_ps(a, b)
+    #define simd_xor_ps(a, b)       _mm_xor_ps(a, b)
+    #define simd_store_ps(a, b)     _mm_storeu_ps(a, b)
+    #define simd_load_ps(p)         _mm_loadu_ps(p)
+    #define simd_castsi_ps(v)       _mm_castsi128_ps(v)
+    #define simd_set1_epi32(i)      _mm_set1_epi32(i)
+  
+    inline float simd_accumulate_ps(__m128 v) {
+
+      // step 1: move high 2 floats to low 2 positions
+      __m128 shuf = _mm_movehl_ps(v, v);  // [c, d, ?, ?]
+
+      // step 2: add low and high halves
+      __m128 sums = _mm_add_ps(v, shuf); // [a+c, b+d, ?, ?]
+      
+      // step 3: shuffle and add remaining two
+      shuf = _mm_shuffle_ps(sums, sums, 1); // move b+d to low
+
+      sums = _mm_add_ss(sums, shuf); // a+b+c+d in lowest float
+
+      return _mm_cvtss_f32(sums);
+    }
+
+  #else 
+    #error "SIMD INSTRUCTION SET NOT SUPPORTED!"
+  #endif
+
+  #define simd_for(k, N) for(;(k+SIMD_WIDTH)<=(N);k+=SIMD_WIDTH)
+
+#endif
