@@ -17,10 +17,6 @@ struct Sigmoid : public Layer {
    */
   class Propagator : public Layer::Propagator {
 
-    // a read-only reference to the sigmoid layer
-    // which will be performing the propagation.
-    const Sigmoid& sigma_;
-
     // the output to the sigmoid function/layer.
     Matrix Y_;
 
@@ -50,8 +46,13 @@ struct Sigmoid : public Layer {
      * @brief constructor initializes the object with a read-only
      *  reference to a sigmoid layer.
      */
-    Propagator(const Sigmoid& sigma);
+    Propagator(const Sigmoid&);
 
+    /**
+     * @brief the default constructor.
+     */
+    Propagator()=default;
+    
   };
 
 public:

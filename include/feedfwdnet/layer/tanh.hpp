@@ -17,10 +17,6 @@ struct TanH : public Layer {
    */
   class Propagator : public Layer::Propagator {
 
-    // a read-only reference to the hyperbolic tangent layer
-    // which will be performing the propagation.
-    const TanH& tanh_;
-
     // the output to the hyperbolic tangent function/layer.
     Matrix Y_;
 
@@ -50,7 +46,12 @@ struct TanH : public Layer {
      * @brief constructor initializes the object with a read-only
      *  reference to a hyperbolic tangent layer.
      */
-    Propagator(const TanH& _tanh);
+    Propagator(const TanH&);
+
+    /**
+     * @brief the default constructor.
+     */
+    Propagator()=default;
 
   };
 

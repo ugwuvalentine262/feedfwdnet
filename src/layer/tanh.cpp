@@ -44,7 +44,7 @@ namespace nn {
    * @param {X} the input to the function.
    */
   Matrix TanH::Propagator::forward(Matrix X) {
-    Propagator::Y_ = Propagator::tanh_(std::move(X));
+    Propagator::Y_ = TanH()(std::move(X));
     return Propagator::Y_;
   }
 
@@ -52,8 +52,7 @@ namespace nn {
    * @brief constructor initializes the object with a read-only
    *  reference to a hyperbolic tangent layer.
    */
-  TanH::Propagator::Propagator(const TanH& _tanh)
-   : tanh_(_tanh) 
+  TanH::Propagator::Propagator(const TanH&)
   {}
 
   /**
@@ -61,7 +60,7 @@ namespace nn {
    * be used for performing the forward and backward passes during training.
    */
   std::unique_ptr<Layer::Propagator> TanH::propagator() const {
-    return std::make_unique<TanH::Propagator>(*this);
+    return std::make_unique<TanH::Propagator>();
   }
 
   /**

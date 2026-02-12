@@ -17,10 +17,6 @@ struct Softmax : public Layer {
    */
   class Propagator : public Layer::Propagator {
 
-    // a read-only reference to the softmax layer
-    // which will be performing the propagation.
-    const Softmax& softmax_;
-
     // the output to the softmax function/layer.
     Matrix Y_;
 
@@ -44,7 +40,12 @@ struct Softmax : public Layer {
      * @brief constructor initializes the object with a read-only
      *  reference to a softmax layer.
      */
-    Propagator(const Softmax& softmax);
+    Propagator(const Softmax&);
+
+    /**
+     * @brief the default constructor.
+     */
+    Propagator()=default;
 
   };
 

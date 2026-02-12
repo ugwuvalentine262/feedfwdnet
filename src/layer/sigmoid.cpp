@@ -44,7 +44,7 @@ namespace nn {
    * @param {X} the input to the function.
    */
   Matrix Sigmoid::Propagator::forward(Matrix X) {
-    Propagator::Y_ = Propagator::sigma_(std::move(X));
+    Propagator::Y_ = Sigmoid()(std::move(X));
     return Propagator::Y_;
   }
 
@@ -52,8 +52,7 @@ namespace nn {
    * @brief constructor initializes the object with a read-only
    *  reference to a sigmoid layer.
    */
-  Sigmoid::Propagator::Propagator(const Sigmoid& sigma)
-   : sigma_(sigma)
+  Sigmoid::Propagator::Propagator(const Sigmoid&)
   {}
 
   /**
@@ -61,7 +60,7 @@ namespace nn {
    * be used for performing the forward and backward passes during training.
    */
   std::unique_ptr<Layer::Propagator> Sigmoid::propagator() const {
-    return std::make_unique<Sigmoid::Propagator>(*this);
+    return std::make_unique<Sigmoid::Propagator>();
   }
 
   /**

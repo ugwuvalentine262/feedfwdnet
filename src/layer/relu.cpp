@@ -34,7 +34,7 @@ namespace nn {
    * @param {X} the input to the function.
    */
   Matrix ReLU::Propagator::forward(Matrix X) {
-    Propagator::Y_ = Propagator::relu_(std::move(X));
+    Propagator::Y_ = ReLU()(std::move(X));
     return Propagator::Y_;
   }
 
@@ -42,8 +42,7 @@ namespace nn {
    * @brief constructor initializes the object with a read-only
    *  reference to a Relu layer.
    */
-  ReLU::Propagator::Propagator(const ReLU& relu) 
-   : relu_(relu)
+  ReLU::Propagator::Propagator(const ReLU&) 
   {}  
 
   /**
@@ -51,7 +50,7 @@ namespace nn {
    * be used for performing the forward and backward passes during training.
    */
   std::unique_ptr<Layer::Propagator> ReLU::propagator() const {
-    return std::make_unique<ReLU::Propagator>(*this);
+    return std::make_unique<ReLU::Propagator>();
   }
 
   /**

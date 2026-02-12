@@ -16,10 +16,6 @@ struct ReLU : public Layer {
    */
   class Propagator : public Layer::Propagator {
 
-    // a read-only reference to the Relu layer
-    // which will be performing the propagation.
-    const ReLU& relu_;
-
     // the output to the ReLu function/layer.
     Matrix Y_;
 
@@ -49,8 +45,13 @@ struct ReLU : public Layer {
      * @brief constructor initializes the object with a read-only
      *  reference to a Relu layer.
      */
-    Propagator(const ReLU& relu);
-
+    Propagator(const ReLU&);
+    
+    /**
+     * @brief the default constructor.
+     */
+    Propagator()=default;
+    
   };
 
 public:

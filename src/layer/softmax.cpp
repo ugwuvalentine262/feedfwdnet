@@ -66,7 +66,7 @@ namespace nn {
    * @param {X} the input to the function.
    */
   Matrix Softmax::Propagator::forward(Matrix X) {
-    Propagator::Y_ = Propagator::softmax_(std::move(X));
+    Propagator::Y_ = Softmax()(std::move(X));
     return Propagator::Y_;
   }
 
@@ -74,8 +74,7 @@ namespace nn {
    * @brief constructor initializes the object with a read-only
    *  reference to a softmax layer.
    */
-  Softmax::Propagator::Propagator(const Softmax& softmax)
-   : softmax_(softmax)
+  Softmax::Propagator::Propagator(const Softmax&)
   {}
 
   /**
@@ -83,7 +82,7 @@ namespace nn {
    * be used for performing the forward and backward passes during training.
    */
   std::unique_ptr<Layer::Propagator> Softmax::propagator() const {
-    return std::make_unique<Softmax::Propagator>(*this);
+    return std::make_unique<Softmax::Propagator>();
   }
 
   /**
