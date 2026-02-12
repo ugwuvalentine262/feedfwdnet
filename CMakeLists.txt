@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 4.1.2)
 
 project(FeedFwdNet)
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib)
 
 option(FFN_BUILD_EXAMPLE "Build example implementing the xor problem" ON)
 option(FFN_BUILD_TESTS "Build tests" ON)
